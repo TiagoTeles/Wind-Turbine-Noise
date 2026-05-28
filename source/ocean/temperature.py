@@ -78,7 +78,7 @@ class Temperature:
         longitude = self.longitude[0, :, 0]
         altitude = self.altitude[0, 0, :]
 
-        self.interpolator = sp.interpolate.RegularGridInterpolator((latitude, longitude, altitude), self.temperature)
+        self.interpolator = sp.interpolate.RegularGridInterpolator((latitude, longitude, altitude), self.temperature, bounds_error=False, fill_value=None)
 
     def get(self, latitude, longitude, altitude):
         """

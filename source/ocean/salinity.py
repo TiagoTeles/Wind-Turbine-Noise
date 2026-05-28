@@ -78,7 +78,7 @@ class Salinity:
         longitude = self.longitude[0, :, 0]
         altitude = self.altitude[0, 0, :]
 
-        self.interpolator = sp.interpolate.RegularGridInterpolator((latitude, longitude, altitude), self.salinity)
+        self.interpolator = sp.interpolate.RegularGridInterpolator((latitude, longitude, altitude), self.salinity, bounds_error=False, fill_value=None)
 
     def get(self, latitude, longitude, altitude):
         """
