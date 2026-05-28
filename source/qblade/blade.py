@@ -319,8 +319,8 @@ if __name__ == "__main__":
     radius, span, chord = blade.discretise(ASPECT_RATIO, 0.0)
 
     # Show the blade discretisation
-    plt.bar(radius, chord, width=span, color="tab:blue", edgecolor="black", label="Panels", zorder=2)
-    plt.plot(blade.radius, blade.chord, color="tab:orange", label="Chord", zorder=3)
+    plt.bar(radius, chord, width=span, color="tab:blue", edgecolor="black", label="Discretised", zorder=2)
+    plt.plot(blade.radius, blade.chord, color="tab:orange", label="Continuous", zorder=3)
     plt.xlabel("Radius, [m]")
     plt.ylabel("Chord, [m]")
     plt.xlim(blade.radius[0], blade.radius[-1])
@@ -344,7 +344,7 @@ if __name__ == "__main__":
 
     # Show the number of panels
     plt.plot(aspect_ratios, n_panels)
-    plt.xlabel("Panel Aspect Ratio, [-]")
+    plt.xlabel("Aspect Ratio, [-]")
     plt.ylabel("Number of Panels, [-]")
     plt.xlim(1.0, 10.0)
     plt.ylim(0.0, 40.0)
