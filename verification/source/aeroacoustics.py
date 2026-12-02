@@ -33,9 +33,6 @@ spl_le = data["spl_le"]
 spl_te = data["spl_te"]
 x_o = data["x_o"]
 
-# Offset the inflow turbulence noise SPL by 10.0 [dB]
-spl_le -= 10.0
-
 # Determine the blade SPLs
 spl_le_blade = 10.0 * np.log10(np.sum(np.pow(10.0, spl_le / 10.0), axis=2))
 spl_te_blade = 10.0 * np.log10(np.sum(np.pow(10.0, spl_te / 10.0), axis=2))
