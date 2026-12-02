@@ -37,7 +37,7 @@ x_o = data["x_o"]
 spl_le_blade = 10.0 * np.log10(np.sum(np.pow(10.0, spl_le / 10.0), axis=2))
 spl_te_blade = 10.0 * np.log10(np.sum(np.pow(10.0, spl_te / 10.0), axis=2))
 
-# Deterine the azimuthally averaged SPLs
+# Determine the azimuthally averaged SPLs
 spl_le_turbine = 10.0 * np.log10(np.mean(np.pow(10.0, spl_le_blade / 10.0), axis=0))
 spl_te_turbine = 10.0 * np.log10(np.mean(np.pow(10.0, spl_te_blade / 10.0), axis=0))
 
