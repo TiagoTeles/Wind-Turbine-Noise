@@ -125,9 +125,12 @@ class Bathymetry:
 
         plt.contour(longitude, latitude, elevation, levels=[0.0], colors="black")
 
+        # Set the background color
+        plt.gca().set_facecolor("#eee2cb")
+
         # Set the axis labels
-        plt.xlabel(r"Longitude, [$^\circ$]")
-        plt.ylabel(r"Latitude, [$^\circ$]")
+        plt.xlabel("Longitude, [°]")
+        plt.ylabel("Latitude, [°]")
 
         # Set the axis limits
         plt.xlim(lon_min, lon_max)
