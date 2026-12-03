@@ -144,6 +144,26 @@ def source_frequency(simulation, psi, f_o, x_s, x_o, c):
 
     return f_s
 
+def a_weighting(f):
+    """
+    Determine the A-weighting factor.
+
+    Parameters:
+        f : np.ndarray -- frequency, [Hz]
+
+    Returns:
+        weighting_factor : np.ndarray -- A-weighting factor, [dB]
+    """
+
+    # Determine the A-weighting factor
+    weighting_factor = 20.0 * np.log10((np.square(12194.0) * np.pow(f, 4)) \
+                     / ((np.square(f) + np.square(20.6)) \
+                     * (np.square(f) + np.square(12194.0)) \
+                     * np.sqrt((np.square(f) + np.square(107.7)) \
+                     * (np.square(f) + np.square(737.9))))) + 2.0
+
+    return weighting_factor
+
 if __name__ == "__main__":
 
     # Show the base-2 one-third octave frequency bands
