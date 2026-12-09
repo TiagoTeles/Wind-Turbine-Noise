@@ -4,7 +4,7 @@ Email:    tmoreiradafont@tudelft.nl
 Date:     2026-05-05
 License:  GNU GPL 3.0
 
-Determine the boundary layer statistics.
+Determine the wall-pressure spectrum and spanwise correlation length.
 
 Classes:
     None
@@ -24,7 +24,7 @@ from source.constants import ALPHA_C, B_C
 
 def wall_pressure_spectrum(f, U, delta_star, rho):
     """
-    Determine the wall pressure spectrum.
+    Determine the wall-pressure power spectral density.
 
     Parameters:
         f : np.ndarray -- frequency, [Hz]
