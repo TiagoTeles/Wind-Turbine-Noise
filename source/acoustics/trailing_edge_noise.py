@@ -27,14 +27,14 @@ from source.constants import P_REF_AIR, ALPHA_C
 
 def farfield_acoustic_psd(f, b, c, U, Phi_pp, l_y, x, y, z, c_0):
     """
-    Determine the far-field acoustic PSD.
+    Determine the farfield acoustic PSD.
 
     Parameters:
         f : np.ndarray -- frequency, [Hz]
         b : np.ndarray -- span, [m]
         c : np.ndarray -- chord, [m]
         U : np.ndarray -- velocity, [m/s]
-        Phi_pp : np.ndarray -- wall pressure PSD, [Pa^2/Hz]
+        Phi_pp : np.ndarray -- double-sided wall pressure PSD, [Pa^2/(rad/s)]
         l_y : np.ndarray -- spanwise correlation length, [m]
         x : np.ndarray -- x coordinate, [m]
         y : np.ndarray -- y coordinate, [m]
@@ -42,7 +42,7 @@ def farfield_acoustic_psd(f, b, c, U, Phi_pp, l_y, x, y, z, c_0):
         c_0 : float -- speed of sound, [m/s]
 
     Returns:
-        S_pp : np.ndarray -- farfield acoustic PSD, [Pa^2/Hz]
+        S_pp : np.ndarray -- single-sided farfield acoustic PSD, [Pa^2/(rad/s)]
     """
 
     # Check for low aspect ratios
@@ -89,7 +89,7 @@ def farfield_acoustic_psd(f, b, c, U, Phi_pp, l_y, x, y, z, c_0):
     C = K_1_line - mu_line * (x / S_0 - M)
 
     f_1 = - np.exp(2.0 * 1j * C) / (1j * C) * ((1.0 + 1j) * np.exp(-2.0 * 1j * C) \
-        * np.sqrt(B / (B - C)) * E(2.0 * (B - C)) - (1.0 + 1j) * E_star(2.0 * B) + 1.0)
+        * np.sqrt(B / (B - C)) * E_star(2.0 * (B - C)) - (1.0 + 1j) * E_star(2.0 * B) + 1.0)
 
     # Determine the second-order back-scattering correction
     D = kappa_line - mu_line * x / S_0
@@ -118,10 +118,10 @@ def farfield_acoustic_psd(f, b, c, U, Phi_pp, l_y, x, y, z, c_0):
     # Determine the radiation integral
     I = f_1 + f_2
 
-    # Determine the stream-wise-integrated wavenumber spectral density of wall-pressure ﬂuctuations
+    # Determine the stream-wise-integrated wavenumber spectral density of wall pressure fluctuations
     Pi_0 = (1.0 / np.pi) * Phi_pp * l_y
 
-    # Determine the double-sided farfield acoustic PSD
+    # Determine the single-sided farfield acoustic PSD
     S_pp = np.square((omega * z * c) / (4.0 * np.pi * c_0 * np.square(S_0))) \
          * 2.0 * np.pi * b * np.square(np.abs(I)) * Pi_0
 
@@ -198,13 +198,13 @@ def trailing_edge_noise(f, b, c, U, delta_star, x, y, z, c_0, rho_0):
     # Determine the spanwise correlation length using Corcos' model
     l_y = spanwise_correlation_length(f, U, delta_star, K_2)
 
-    # Determine the far-field acoustic PSD
+    # Determine the farfield acoustic PSD
     S_pp = farfield_acoustic_psd(f, b, c, U, Phi_pp, l_y, x, y, z, c_0)
 
     # Determine the bandwidth
     delta_omega = 2.0 * np.pi * (0.231 * f)
 
     # Determine the one-third octave band SPL
-    spl = 10.0 * np.log10(2.0 * S_pp * delta_omega / np.square(P_REF_AIR))
+    spl = 10.0 * np.log10(S_pp * delta_omega / np.square(P_REF_AIR))
 
     return spl
