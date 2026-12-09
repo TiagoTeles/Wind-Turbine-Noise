@@ -11,7 +11,7 @@ Classes:
 
 Functions:
     farfield_acoustic_psd
-    E
+    E_star
     trailing_edge_noise
 
 Exceptions:
@@ -89,7 +89,7 @@ def farfield_acoustic_psd(f, b, c, U, Phi_pp, l_y, x, y, z, c_0):
     C = K_1_line - mu_line * (x / S_0 - M)
 
     f_1 = - np.exp(2.0 * 1j * C) / (1j * C) * ((1.0 + 1j) * np.exp(-2.0 * 1j * C) \
-        * np.sqrt(B / (B - C)) * E(2.0 * (B - C)) - (1.0 + 1j) * E(2.0 * B) + 1.0)
+        * np.sqrt(B / (B - C)) * E(2.0 * (B - C)) - (1.0 + 1j) * E_star(2.0 * B) + 1.0)
 
     # Determine the second-order back-scattering correction
     D = kappa_line - mu_line * x / S_0
@@ -97,9 +97,9 @@ def farfield_acoustic_psd(f, b, c, U, Phi_pp, l_y, x, y, z, c_0):
     G = (1.0 + epsilon) * np.exp(1j * (2.0 * kappa_line + D)) * np.sin(D - 2.0 * kappa_line) \
       / (D - 2.0 * kappa_line) + (1.0 - epsilon) * np.exp(1j * (-2.0 * kappa_line + D)) \
       * np.sin(D + 2.0 * kappa_line) / (D + 2.0 * kappa_line) + (1.0 + epsilon) * (1.0 - 1j) \
-      / (2.0 * (D - 2.0 * kappa_line)) * np.exp(4.0 * 1j * kappa_line) * E(4.0 * kappa_line) \
+      / (2.0 * (D - 2.0 * kappa_line)) * np.exp(4.0 * 1j * kappa_line) * E_star(4.0 * kappa_line) \
       - (1.0 - epsilon) * (1.0 + 1j) / (2.0 * (D + 2.0 * kappa_line)) * np.exp(-4.0 * 1j * kappa_line) \
-      * E(4.0 * kappa_line) + np.exp(2.0 * 1j * D) / 2.0 * np.sqrt(2.0 * kappa_line / D) * E(2.0 * D) \
+      * np.conj(E_star(4.0 * kappa_line)) + np.exp(2.0 * 1j * D) / 2.0 * np.sqrt(2.0 * kappa_line / D) * E_star(2.0 * D) \
       * ((1.0 + 1j) * (1.0 - epsilon) / (D + 2.0 * kappa_line) - (1.0 - 1j) * (1.0 + epsilon) \
       / (D - 2.0 * kappa_line))
 
@@ -108,7 +108,7 @@ def farfield_acoustic_psd(f, b, c, U, Phi_pp, l_y, x, y, z, c_0):
     H = ((1.0 + 1j) * np.exp(-4.0 * 1j * kappa_line) * (1.0 - np.square(Theta))) \
       / (2.0 * np.sqrt(np.pi) * (ALPHA_C - 1.0) * K_line * np.sqrt(B))
 
-    f_2 = np.exp(4.0 * 1j * kappa_line) * (1.0 - (1.0 + 1j) * E(4.0 * kappa_line))
+    f_2 = np.exp(4.0 * 1j * kappa_line) * (1.0 - (1.0 + 1j) * E_star(4.0 * kappa_line))
 
     f_2.real = f_2.real
     f_2.imag = f_2.imag * epsilon
@@ -128,7 +128,7 @@ def farfield_acoustic_psd(f, b, c, U, Phi_pp, l_y, x, y, z, c_0):
     return S_pp
 
 
-def E(x):
+def E_star(x):
     """
     Determine the Fresnel integral.
 
@@ -136,7 +136,7 @@ def E(x):
         x : np.ndarray -- function argument, [-]
 
     Returns:
-        E : np.ndarray -- Fresnel integral, [-]
+        E_star : np.ndarray -- Fresnel integral, [-]
     """
 
     S_2, C_2 = sp.special.fresnel(np.sqrt(2 * x / np.pi))
