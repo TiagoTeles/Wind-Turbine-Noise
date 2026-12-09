@@ -4,13 +4,13 @@ Email:    tmoreiradafont@tudelft.nl
 Date:     2026-05-05
 License:  GNU GPL 3.0
 
-Determine the displacement thickness.
+Determine the boundary layer properties.
 
 Classes:
     None
 
 Functions:
-    displacement_thickness
+    boundary_layer_properties
 
 Exceptions:
     None
@@ -25,10 +25,10 @@ import pandas as pd
 from source.xfoil.xfoil import XFoil
 
 
-def displacement_thickness(blade, c, r, U, alpha, nu, xfoil_path, max_iter, \
+def boundary_layer_properties(blade, c, r, U, alpha, nu, xfoil_path, max_iter, \
                            x_c_upper, x_c_lower, n_crit, probe_upper, probe_lower):
     """
-    Determine the displacement thickness.
+    Determine the boundary layer properties.
 
     Arguments:
         blade : Blade -- blade object
@@ -46,12 +46,18 @@ def displacement_thickness(blade, c, r, U, alpha, nu, xfoil_path, max_iter, \
         probe_lower : float -- probe position on the lower surface, [-]
 
     Returns:
+        U_e_upper : np.ndarray -- external velocity on the upper surface, [m/s]
+        U_e_lower : np.ndarray -- external velocity on the lower surface, [m/s]
         delta_star_upper : np.ndarray -- displacement thickness on the upper surface, [m]
-        delta_star_lower : np.ndarray -- displacement thickness on the upper surface, [m]
+        delta_star_lower : np.ndarray -- displacement thickness on the lower surface, [m]
     """
 
     # Determine the Reynolds number
     re = U * c / nu
+
+    # Initialise the external velocity arrays
+    U_e_upper = np.empty(r.shape)
+    U_e_lower = np.empty(r.shape)
 
     # Initialise the displacement thickness arrays
     delta_star_upper = np.empty(r.shape)
@@ -100,6 +106,10 @@ def displacement_thickness(blade, c, r, U, alpha, nu, xfoil_path, max_iter, \
         data_upper = data[data["x/c"] <= 1.0].iloc[:index + 1][::-1]
         data_lower = data[data["x/c"] <= 1.0].iloc[index:]
 
+        # Determine the external velocity at the probe locations
+        U_e_upper[i] = np.interp(probe_upper, data_upper["x/c"], data_upper["U_e/U"]) * U[i]
+        U_e_lower[i] = -np.interp(probe_lower, data_lower["x/c"], data_lower["U_e/U"]) * U[i]
+
         # Determine the displacement thickness at the probe locations
         delta_star_upper[i] = np.interp(probe_upper, data_upper["x/c"], data_upper["delta_star/c"]) * c[i]
         delta_star_lower[i] = np.interp(probe_lower, data_lower["x/c"], data_lower["delta_star/c"]) * c[i]
@@ -108,4 +118,4 @@ def displacement_thickness(blade, c, r, U, alpha, nu, xfoil_path, max_iter, \
         os.remove(path_out)
         os.remove(glob.glob(os.path.join(cwd, "*.bl"))[0])
 
-    return delta_star_upper, delta_star_lower
+    return U_e_upper, U_e_lower, delta_star_upper, delta_star_lower
