@@ -144,7 +144,7 @@ def E_star(x):
     return C_2 - 1j * S_2
 
 
-def trailing_edge_noise(f, b, c, U, delta_star, x, y, z, c_0, rho_0):
+def trailing_edge_noise(f, b, c, U, U_e, delta_star, x, y, z, c_0, rho_0):
     """
     Determine the TBLTE noise SPL.
 
@@ -153,7 +153,8 @@ def trailing_edge_noise(f, b, c, U, delta_star, x, y, z, c_0, rho_0):
         b : np.ndarray -- span, [m]
         c : np.ndarray -- chord, [m]
         U : np.ndarray -- velocity, [m/s]
-        delta_star : np.ndarray -- boundary layer displacement thickness, [m]
+        U_e : np.ndarray -- edge velocity, [m/s]
+        delta_star : np.ndarray -- displacement thickness, [m]
         x : np.ndarray -- x coordinate, [m]
         y : np.ndarray -- y coordinate, [m]
         z : np.ndarray -- z coordinate, [m]
@@ -169,13 +170,14 @@ def trailing_edge_noise(f, b, c, U, delta_star, x, y, z, c_0, rho_0):
     b = b[np.newaxis, :, np.newaxis]
     c = c[np.newaxis, :, np.newaxis]
     U = U[np.newaxis, :, np.newaxis]
+    U_e = U_e[np.newaxis, :, np.newaxis]
     delta_star = delta_star[np.newaxis, :, np.newaxis]
     x = x[np.newaxis, :, :]
     y = y[np.newaxis, :, :]
     z = z[np.newaxis, :, :]
 
     # Determine the wall pressure spectrum using Schlinker's model
-    Phi_pp = wall_pressure_spectrum(f, U, delta_star, rho_0)
+    Phi_pp = wall_pressure_spectrum(f, U_e, delta_star, rho_0)
 
     # Determine the angular frequency
     omega = 2.0 * np.pi * f
@@ -196,7 +198,7 @@ def trailing_edge_noise(f, b, c, U, delta_star, x, y, z, c_0, rho_0):
     K_2 = k * y / S_0
 
     # Determine the spanwise correlation length using Corcos' model
-    l_y = spanwise_correlation_length(f, U, delta_star, K_2)
+    l_y = spanwise_correlation_length(f, U_e, delta_star, K_2)
 
     # Determine the farfield acoustic PSD
     S_pp = farfield_acoustic_psd(f, b, c, U, Phi_pp, l_y, x, y, z, c_0)
