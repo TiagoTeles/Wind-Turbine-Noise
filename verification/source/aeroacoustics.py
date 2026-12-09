@@ -10,7 +10,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from source.acoustics.frequency import a_weighting
-from source.settings import AEROACOUSTIC_RESULTS_PATH, F_MAX, F_MIN
+from source.qblade.simulation import Simulation
+from source.settings import QBLADE_SIMULATION_PATH, AEROACOUSTIC_RESULTS_PATH, F_MAX, F_MIN
 from verification.source.settings import CAA_SPECTRUM_3DS_PATH, CAA_SPECTRUM_DLR_PATH
 from verification.source.settings import CAA_SPECTRUM_DTU_PATH, CAA_SPECTRUM_IAG_PATH
 from verification.source.settings import CAA_SPECTRUM_NREL_PATH, CAA_SPECTRUM_TNO_PATH
@@ -25,6 +26,10 @@ LABELS = {
     180: "180°\nUpstream",
     270: "270°\nRight",
 }
+
+# Read the QBlade simulation
+simulation = Simulation(QBLADE_SIMULATION_PATH)
+turbine = simulation.turbine
 
 # Read the simulation results
 data = np.load(AEROACOUSTIC_RESULTS_PATH)
@@ -54,9 +59,13 @@ x_o = data["x_o"]
 spl_le_blade = 10.0 * np.log10(np.sum(np.pow(10.0, spl_le / 10.0), axis=2))
 spl_te_blade = 10.0 * np.log10(np.sum(np.pow(10.0, spl_te / 10.0), axis=2))
 
+# Determine the rotor SPLs
+spl_le_rotor = spl_le_blade + 10.0 * np.log10(turbine.n_blades)
+spl_te_rotor = spl_te_blade + 10.0 * np.log10(turbine.n_blades)
+
 # Determine the azimuthally averaged SPLs
-spl_le_turbine = 10.0 * np.log10(np.mean(np.pow(10.0, spl_le_blade / 10.0), axis=0))
-spl_te_turbine = 10.0 * np.log10(np.mean(np.pow(10.0, spl_te_blade / 10.0), axis=0))
+spl_le_turbine = 10.0 * np.log10(np.mean(np.pow(10.0, spl_le_rotor / 10.0), axis=0))
+spl_te_turbine = 10.0 * np.log10(np.mean(np.pow(10.0, spl_te_rotor / 10.0), axis=0))
 
 # Determine the A-weighted SPLs
 a_weights = a_weighting(frequency)[:, np.newaxis]
@@ -64,16 +73,16 @@ aspl_le_turbine = spl_le_turbine + a_weights
 aspl_te_turbine = spl_te_turbine + a_weights
 
 # Determine the overall A-weighted SPLs
-oaspl_le_turbine = 10.0 * np.log10(np.sum(np.power(10.0, aspl_le_turbine / 10.0), axis=0))
-oaspl_te_turbine = 10.0 * np.log10(np.sum(np.power(10.0, aspl_te_turbine / 10.0), axis=0))
+oaspl_le_turbine = 10.0 * np.log10(np.sum(np.pow(10.0, aspl_le_turbine / 10.0), axis=0))
+oaspl_te_turbine = 10.0 * np.log10(np.sum(np.pow(10.0, aspl_te_turbine / 10.0), axis=0))
 
 # Determine the observer azimuths
 theta = np.arctan2(x_o[1, 0, :], x_o[0, 0, :])
 
 # Wrap the observer azimuths and SPLs
-theta_wrapped = np.append(theta, theta[0])
-oaspl_le_turbine_wrapped = np.append(oaspl_le_turbine, oaspl_le_turbine[0])
-oaspl_te_turbine_wrapped = np.append(oaspl_te_turbine, oaspl_te_turbine[0])
+theta_wrap = np.append(theta, theta[0])
+oaspl_le_turbine_wrap = np.append(oaspl_le_turbine, oaspl_le_turbine[0])
+oaspl_te_turbine_wrap = np.append(oaspl_te_turbine, oaspl_te_turbine[0])
 
 # Create the azimuth labels
 azimuths = np.arange(0, 360, 30)
@@ -99,7 +108,7 @@ plt.legend()
 plt.show()
 
 # Plot the inflow turbulence noise directivity pattern
-plt.polar(theta_wrapped, oaspl_le_turbine_wrapped, label="Thesis", zorder=2.1)
+plt.polar(theta_wrap, oaspl_le_turbine_wrap, label="Thesis", zorder=2.1)
 plt.polar(caa_directivity_dlr["observer_azimuth"], caa_directivity_dlr["oaspl_le"], ls="--", color="tab:green", label="DLR")
 plt.polar(caa_directivity_dtu["observer_azimuth"], caa_directivity_dtu["oaspl_le"], ls="--", color="tab:red",label="DTU")
 plt.polar(caa_directivity_iag["observer_azimuth"], caa_directivity_iag["oaspl_le"], ls="--", color="tab:purple",label="IAG")
@@ -129,7 +138,7 @@ plt.legend()
 plt.show()
 
 # Plot the inflow turbulence noise directivity pattern
-plt.polar(theta_wrapped, oaspl_te_turbine_wrapped, label="Thesis", zorder=2.1)
+plt.polar(theta_wrap, oaspl_te_turbine_wrap, label="Thesis", zorder=2.1)
 plt.polar(caa_directivity_dlr["observer_azimuth"], caa_directivity_dlr["oaspl_te"], ls="--", color="tab:green", label="DLR")
 plt.polar(caa_directivity_dtu["observer_azimuth"], caa_directivity_dtu["oaspl_te"], ls="--", color="tab:red",label="DTU")
 plt.polar(caa_directivity_iag["observer_azimuth"], caa_directivity_iag["oaspl_te"], ls="--", color="tab:purple",label="IAG")
