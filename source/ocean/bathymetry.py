@@ -16,6 +16,7 @@ Exceptions:
     None
 """
 
+import cmocean as cmo
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -143,4 +144,4 @@ if __name__ == "__main__":
 
     # Show the bathymetry
     bathymetry = Bathymetry(BATHYMETRY_PATH)
-    bathymetry.show("inferno", -200.0, 0.0)
+    bathymetry.show(cmo.cm.deep_r, -200.0, 0.0)
