@@ -21,7 +21,7 @@ Exceptions:
 import numpy as np
 import scipy as sp
 
-from source.boundary_layer.statistics import wall_pressure_spectrum, spanwise_correlation_length
+from source.boundary_layer.wall_pressure import wall_pressure_spectrum, spanwise_correlation_length
 from source.constants import P_REF_AIR, ALPHA_C
 
 
