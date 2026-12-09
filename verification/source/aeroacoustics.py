@@ -63,7 +63,7 @@ a_weights = a_weighting(frequency)[:, np.newaxis]
 aspl_le_turbine = spl_le_turbine + a_weights
 aspl_te_turbine = spl_te_turbine + a_weights
 
-# Determine the overall A - weighted SPLs
+# Determine the overall A-weighted SPLs
 oaspl_le_turbine = 10.0 * np.log10(np.sum(np.power(10.0, aspl_le_turbine / 10.0), axis=0))
 oaspl_te_turbine = 10.0 * np.log10(np.sum(np.power(10.0, aspl_te_turbine / 10.0), axis=0))
 
