@@ -33,7 +33,7 @@ def wall_pressure_spectrum(f, U, delta_star, rho):
         rho : float -- density, [kg/m^3]
 
     Returns:
-        Phi_pp : np.ndarray -- wall pressure spectrum, [Pa^2/Hz]
+        Phi_pp : np.ndarray -- double-sided wall-pressure PSD, [Pa^2/(rad/s)]
     """
 
     # Determine the angular frequency
