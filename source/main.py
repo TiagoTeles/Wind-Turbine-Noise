@@ -152,8 +152,8 @@ if not os.path.exists(AEROACOUSTIC_RESULTS_PATH):
         spl_le[i, :, :, :] = leading_edge_noise(f_s, b, c, I, L, t_01, t_10, U, alpha, x, y, z, c_0, rho_0)
 
         # Determine the TE noise SPL
-        spl_te_upper = trailing_edge_noise(f_s, b, c, U, U_e_upper, delta_star_upper, x, y, z, c_0, rho_0)
-        spl_te_lower = trailing_edge_noise(f_s, b, c, U, U_e_lower, delta_star_lower, x, y, z, c_0, rho_0)
+        spl_te_upper, Phi_pp_upper = trailing_edge_noise(f_s, b, c, U, U_e_upper, delta_star_upper, x, y, z, c_0, rho_0)
+        spl_te_lower, Phi_pp_lower = trailing_edge_noise(f_s, b, c, U, U_e_lower, delta_star_lower, x, y, z, c_0, rho_0)
         spl_te[i, :, :, :] = 10.0 * np.log10(np.pow(10.0, spl_te_upper / 10.0) + np.pow(10.0, spl_te_lower / 10.0))
 
         # Determine the atmospheric absorbtion
@@ -164,6 +164,9 @@ if not os.path.exists(AEROACOUSTIC_RESULTS_PATH):
 
     # Save the results
     azimuth = np.linspace(0.0, 2*np.pi, N_AZIMUTH, endpoint=False)
+    Phi_pp_upper = Phi_pp_upper[:, :, 0]
+    Phi_pp_lower = Phi_pp_lower[:, :, 0]
 
-    np.savez(AEROACOUSTIC_RESULTS_PATH, azimuth = azimuth, frequency = f_o, \
-             radius = r, spl_le = spl_le, spl_te = spl_te, x_o = x_o_t)
+    np.savez(AEROACOUSTIC_RESULTS_PATH, azimuth = azimuth, delta_star_lower = delta_star_lower, \
+             delta_star_upper = delta_star_upper, frequency = f_o, radius = r, spl_le = spl_le, \
+             spl_te = spl_te, x_o = x_o_t, Phi_pp_lower = Phi_pp_lower, Phi_pp_upper = Phi_pp_upper)
