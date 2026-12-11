@@ -1,4 +1,4 @@
-radius,delta_star_l,delta_star_u
+radius,delta_star_lower,delta_star_upper
 15.000,0.0207,
 15.302,0.0195,
 15.792,0.0178,
