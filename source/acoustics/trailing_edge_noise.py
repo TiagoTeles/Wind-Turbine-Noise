@@ -210,6 +210,6 @@ def trailing_edge_noise(f, b, c, U, U_e, delta_star, x, y, z, c_0, rho_0):
     spl = 10.0 * np.log10(S_pp * delta_omega / np.square(P_REF_AIR))
 
     # Determine the one-third octave band Phi_pp
-    Phi_pp = 10.0 * np.log10(Phi_pp * delta_omega / np.square(P_REF_AIR))
+    Phi_pp = 10.0 * np.log10(2.0 * Phi_pp * delta_omega / np.square(P_REF_AIR))
 
     return spl, Phi_pp
